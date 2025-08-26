@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Productos</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f4f4f4; }
+    button { padding: 10px 15px; margin: 10px 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Inventario de Productos</h1>
+  <button onclick="mostrarTodo()">Mostrar Todo</button>
+  <button onclick="filtrar()">Mostrar con < 6 unidades</button>
+  <table id="tabla">
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <script>
+    let datos = [];
+    let encabezados = [];
+
+    async function cargarCSV() {
+      const response = await fetch("DATA.csv"); // el archivo debe estar en la misma carpeta
+      const texto = await response.text();
+      const filas = texto.trim().split("\n").map(f => f.split(","));
+      encabezados = filas[0];
+      datos = filas.slice(1);
+      mostrarTabla(datos);
+    }
+
+    function mostrarTabla(filas) {
+      const thead = document.getElementById("thead");
+      const tbody = document.getElementById("tbody");
+      thead.innerHTML = "<tr>" + encabezados.map(h => `<th>${h}</th>`).join("") + "</tr>";
+      tbody.innerHTML = filas.map(f => 
+        "<tr>" + f.map(c => `<td>${c}</td>`).join("") + "</tr>"
+      ).join("");
+    }
+
+    function filtrar() {
+      // asumo que la columna de unidades se llama "UNITS" o similar
+      const idx = encabezados.findIndex(h => h.toLowerCase().includes("unit"));
+      if (idx === -1) { alert("No encontré columna de unidades"); return; }
+      const filtrados = datos.filter(f => parseFloat(f[idx]) < 6);
+      mostrarTabla(filtrados);
+    }
+
+    function mostrarTodo() {
+      mostrarTabla(datos);
+    }
+
+    cargarCSV();
+  </script>
+</body>
+</html>
