@@ -14,7 +14,7 @@
 <body>
   <h1>Inventario de Productos</h1>
   <button onclick="mostrarTodo()">Mostrar Todo</button>
-  <button onclick="filtrar()">Mostrar con < 6 unidades</button>
+  <button onclick="filtrar()">Mostrar con &lt; 6 unidades</button>
   <table id="tabla">
     <thead id="thead"></thead>
     <tbody id="tbody"></tbody>
@@ -25,7 +25,7 @@
     let encabezados = [];
 
     async function cargarCSV() {
-      const response = await fetch("DATA.csv"); // el archivo debe estar en la misma carpeta
+      const response = await fetch("DATA.csv"); // asegúrate que esté en la misma carpeta
       const texto = await response.text();
       const filas = texto.trim().split("\n").map(f => f.split(","));
       encabezados = filas[0];
@@ -43,9 +43,12 @@
     }
 
     function filtrar() {
-      // asumo que la columna de unidades se llama "UNITS" o similar
-      const idx = encabezados.findIndex(h => h.toLowerCase().includes("unit"));
-      if (idx === -1) { alert("No encontré columna de unidades"); return; }
+      // buscamos la columna stock
+      const idx = encabezados.findIndex(h => h.toLowerCase().trim() === "stock");
+      if (idx === -1) { 
+        alert("No encontré la columna 'stock' en el CSV"); 
+        return; 
+      }
       const filtrados = datos.filter(f => parseFloat(f[idx]) < 6);
       mostrarTabla(filtrados);
     }
