@@ -2,19 +2,28 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Productos</title>
+  <title>Inventario de Productos</title>
   <style>
     body { font-family: Arial, sans-serif; padding: 20px; }
     table { border-collapse: collapse; width: 100%; margin-top: 20px; }
     th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
     th { background-color: #f4f4f4; }
     button { padding: 10px 15px; margin: 10px 5px; cursor: pointer; }
+    #mensaje { margin-top: 15px; font-weight: bold; }
+    .rojo { background-color: #ffcccc; }
+    .amarillo { background-color: #fff3b0; }
+    .naranja { background-color: #ffd59e; }
   </style>
 </head>
 <body>
   <h1>Inventario de Productos</h1>
+  <button onclick="filtrarMenosDe2()">Stock &lt; 2</button>
+  <button onclick="filtrarEntre3y4()">Stock 3 - 4</button>
+  <button onclick="filtrarEntre5y6()">Stock 5 - 6</button>
   <button onclick="mostrarTodo()">Mostrar Todo</button>
-  <button onclick="filtrar()">Mostrar con &lt; 6 unidades</button>
+
+  <div id="mensaje"></div>
+
   <table id="tabla">
     <thead id="thead"></thead>
     <tbody id="tbody"></tbody>
@@ -23,38 +32,59 @@
   <script>
     let datos = [];
     let encabezados = [];
+    let idxStock = -1;
 
     async function cargarCSV() {
-      const response = await fetch("DATA.csv"); // asegúrate que esté en la misma carpeta
+      const response = await fetch("DATA.csv");
       const texto = await response.text();
       const filas = texto.trim().split("\n").map(f => f.split(","));
       encabezados = filas[0];
+      idxStock = encabezados.findIndex(h => h.toLowerCase().trim() === "stock");
       datos = filas.slice(1);
-      mostrarTabla(datos);
+      mostrarTabla(datos, "Mostrando todo el inventario");
     }
 
-    function mostrarTabla(filas) {
+    function mostrarTabla(filas, mensaje) {
       const thead = document.getElementById("thead");
       const tbody = document.getElementById("tbody");
+      document.getElementById("mensaje").textContent = mensaje + ` (${filas.length} productos)`;
+
       thead.innerHTML = "<tr>" + encabezados.map(h => `<th>${h}</th>`).join("") + "</tr>";
-      tbody.innerHTML = filas.map(f => 
-        "<tr>" + f.map(c => `<td>${c}</td>`).join("") + "</tr>"
-      ).join("");
+      
+      tbody.innerHTML = filas.map(f => {
+        const valor = parseFloat(f[idxStock]);
+        let clase = "";
+        if (valor < 2) clase = "rojo";
+        else if (valor >= 3 && valor <= 4) clase = "amarillo";
+        else if (valor >= 5 && valor <= 6) clase = "naranja";
+
+        return "<tr class='" + clase + "'>" + f.map(c => `<td>${c}</td>`).join("") + "</tr>";
+      }).join("");
     }
 
-    function filtrar() {
-      // buscamos la columna stock
-      const idx = encabezados.findIndex(h => h.toLowerCase().trim() === "stock");
-      if (idx === -1) { 
-        alert("No encontré la columna 'stock' en el CSV"); 
-        return; 
-      }
-      const filtrados = datos.filter(f => parseFloat(f[idx]) < 6);
-      mostrarTabla(filtrados);
+    function filtrarMenosDe2() {
+      const filtrados = datos.filter(f => parseFloat(f[idxStock]) < 2);
+      mostrarTabla(filtrados, "Productos con stock < 2");
+    }
+
+    function filtrarEntre3y4() {
+      const filtrados = datos.filter(f => {
+        const v = parseFloat(f[idxStock]);
+        return v >= 3 && v <= 4;
+      });
+      mostrarTabla(filtrados, "Productos con stock entre 3 y 4");
+    }
+
+    function filtrarEntre5y6() {
+      const filtrados = datos.filter(f => {
+        const v = parseFloat(f[idxStock]);
+        return v >= 5 && v <= 6;
+      });
+      mostrarTabla(filtrados, "Productos con stock entre 5 y 6");
     }
 
     function mostrarTodo() {
-      mostrarTabla(datos);
+      mostrarTabla(datos, "Mostrando todo el inventario");
     }
 
     cargarCSV();
